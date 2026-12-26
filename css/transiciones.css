@@ -1,21 +1,21 @@
 /* Transiciones de transitions.dev, adaptadas al sitio. Los tiempos y distancias se ajustan acá arriba. */
 :root {
   /* Ficha de obra (modal) */
-  --modal-open-dur: 250ms; --modal-close-dur: 150ms; --modal-scale: .96; --modal-scale-close: .96; --modal-ease: cubic-bezier(.22, 1, .36, 1);
+  --modal-open-dur: 350ms; --modal-close-dur: 220ms; --modal-scale: .96; --modal-scale-close: .96; --modal-ease: cubic-bezier(.22, 1, .36, 1);
   /* Pasar de una obra a otra (page side-by-side) */
-  --page-exit-dur: 150ms; --page-slide-dur: 250ms; --page-fade-dur: 250ms; --page-slide-distance: 8px; --page-blur: 3px; --page-slide-ease: cubic-bezier(.22, 1, .36, 1); --page-fade-ease: cubic-bezier(.22, 1, .36, 1);
+  --page-exit-dur: 200ms; --page-slide-dur: 350ms; --page-fade-dur: 350ms; --page-slide-distance: 8px; --page-blur: 3px; --page-slide-ease: cubic-bezier(.22, 1, .36, 1); --page-fade-ease: cubic-bezier(.22, 1, .36, 1);
   /* Subrayado de los filtros (tabs sliding) */
-  --tabs-dur: 250ms; --tabs-ease: cubic-bezier(.22, 1, .36, 1);
+  --tabs-dur: 350ms; --tabs-ease: cubic-bezier(.22, 1, .36, 1);
   /* Títulos grandes (texts reveal) */
-  --stagger-dur: 500ms; --stagger-distance: 12px; --stagger-stagger: 80ms; --stagger-blur: 3px; --stagger-ease: cubic-bezier(.22, 1, .36, 1);
+  --stagger-dur: 700ms; --stagger-distance: 12px; --stagger-stagger: 110ms; --stagger-blur: 3px; --stagger-ease: cubic-bezier(.22, 1, .36, 1);
   /* Botones (button press and hover) */
-  --press-hover-in: 120ms; --press-hover-out: 200ms; --press-dur: 80ms; --press-release: 150ms; --press-scale: .97; --press-ease: cubic-bezier(.22, 1, .36, 1);
+  --press-hover-in: 160ms; --press-hover-out: 280ms; --press-dur: 80ms; --press-release: 200ms; --press-scale: .97; --press-ease: cubic-bezier(.22, 1, .36, 1);
   /* Textos que cambian en el lugar (text states swap) */
-  --text-swap-dur: 150ms; --text-swap-translate-y: 4px; --text-swap-blur: 2px; --text-swap-ease: ease-in-out;
+  --text-swap-dur: 200ms; --text-swap-translate-y: 4px; --text-swap-blur: 2px; --text-swap-ease: ease-in-out;
   /* Mensaje vacío (error state shake) */
   --shake-distance: 6px; --shake-overshoot: 4px; --shake-dur-a: 80ms; --shake-dur-b: 60ms; --shake-ease: cubic-bezier(.22, 1, .36, 1); --revert-dur: 280ms;
   /* Grilla al filtrar o mezclar */
-  --grilla-dur: 400ms;
+  --grilla-dur: 550ms;
 }
 
 /* Ficha: crece apenas al abrir y se va más rápido al cerrar */
