@@ -113,7 +113,7 @@ input, textarea { width: 100%; padding: 12px 0; border: 0; border-bottom: 1px so
 .pie > :first-child { margin-right: auto; } #redes { display: flex; flex-wrap: wrap; gap: 10px 24px; }
 
 @media (max-width: 760px) {
-  .cabeza { flex-wrap: wrap; gap: 0 20px; } .cabeza .marca { width: calc(100% - 190px); } .cabeza a { padding: 16px 0 10px; } .cabeza a:not(.marca):not(.pestana) { order: 2; padding: 8px 0; }
+  .cabeza { flex-wrap: wrap; gap: 0 clamp(12px, 4vw, 20px); } .cabeza a:not(.marca):not(.pestana) { font-size: clamp(14.5px, 4.2vw, 17px); white-space: nowrap; } .cabeza .marca { width: calc(100% - 190px); } .cabeza a { padding: 16px 0 10px; } .cabeza a:not(.marca):not(.pestana) { order: 2; padding: 8px 0; }
   .cabeza .pestana { padding: 16px 16px 13px; font-size: 18px; }
   .portada .marca { display: none; }
   .portada > img { object-position: 45% 50%; }
