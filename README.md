@@ -7,6 +7,7 @@ Sitio estático, sin instalación ni compilación. Se abre con doble clic en `in
 - **Obra vendida:** `estado: 'vendida'` en su línea. Aparece con punto rojo.
 - **Obra nueva:** guardar dos imágenes en `img/obras/` (`xx-01.webp`, de unos 800 px, y `xx-01-g.webp`, de unos 1800 px) y copiar una línea de `obras` cambiando los datos.
 - Los colores de fondo de cada serie se cambian en `series`.
+- **Transiciones:** los tiempos y distancias están arriba de todo en `css/transiciones.css` (adaptadas de transitions.dev).
 
 ## Publicación
 

@@ -1,0 +1,137 @@
+/* Transiciones de transitions.dev, adaptadas al sitio. Los tiempos y distancias se ajustan acá arriba. */
+:root {
+  /* Ficha de obra (modal) */
+  --modal-open-dur: 250ms; --modal-close-dur: 150ms; --modal-scale: .96; --modal-scale-close: .96; --modal-ease: cubic-bezier(.22, 1, .36, 1);
+  /* Pasar de una obra a otra (page side-by-side) */
+  --page-exit-dur: 150ms; --page-slide-dur: 250ms; --page-fade-dur: 250ms; --page-slide-distance: 8px; --page-blur: 3px; --page-slide-ease: cubic-bezier(.22, 1, .36, 1); --page-fade-ease: cubic-bezier(.22, 1, .36, 1);
+  /* Subrayado de los filtros (tabs sliding) */
+  --tabs-dur: 250ms; --tabs-ease: cubic-bezier(.22, 1, .36, 1);
+  /* Títulos grandes (texts reveal) */
+  --stagger-dur: 500ms; --stagger-distance: 12px; --stagger-stagger: 80ms; --stagger-blur: 3px; --stagger-ease: cubic-bezier(.22, 1, .36, 1);
+  /* Botones (button press and hover) */
+  --press-hover-in: 120ms; --press-hover-out: 200ms; --press-dur: 80ms; --press-release: 150ms; --press-scale: .97; --press-ease: cubic-bezier(.22, 1, .36, 1);
+  /* Textos que cambian en el lugar (text states swap) */
+  --text-swap-dur: 150ms; --text-swap-translate-y: 4px; --text-swap-blur: 2px; --text-swap-ease: ease-in-out;
+  /* Mensaje vacío (error state shake) */
+  --shake-distance: 6px; --shake-overshoot: 4px; --shake-dur-a: 80ms; --shake-dur-b: 60ms; --shake-ease: cubic-bezier(.22, 1, .36, 1); --revert-dur: 280ms;
+  /* Grilla al filtrar o mezclar */
+  --grilla-dur: 400ms;
+}
+
+/* Ficha: crece apenas al abrir y se va más rápido al cerrar */
+.t-modal {
+  transform-origin: center;
+  transform: scale(var(--modal-scale));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--modal-open-dur) var(--modal-ease),
+    opacity   var(--modal-open-dur) var(--modal-ease),
+    background-color var(--page-fade-dur) var(--page-fade-ease);
+  will-change: transform, opacity;
+}
+.t-modal.is-open { transform: scale(1); opacity: 1; pointer-events: auto; }
+.t-modal.is-closing {
+  transform: scale(var(--modal-scale-close));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--modal-close-dur) var(--modal-ease),
+    opacity   var(--modal-close-dur) var(--modal-ease);
+}
+.ficha::backdrop { background: none; }
+
+/* Anterior / Siguiente: --sentido vale 1 hacia adelante y -1 hacia atrás */
+.t-page {
+  transition:
+    opacity   var(--page-fade-dur)  var(--page-fade-ease),
+    transform var(--page-slide-dur) var(--page-slide-ease),
+    filter    var(--page-slide-dur) var(--page-slide-ease);
+}
+.t-page.is-exit {
+  opacity: 0;
+  transform: translateX(calc(var(--page-slide-distance) * var(--sentido, 1) * -1));
+  filter: blur(var(--page-blur));
+  transition-duration: var(--page-exit-dur);
+}
+.t-page.is-enter-start {
+  opacity: 0;
+  transform: translateX(calc(var(--page-slide-distance) * var(--sentido, 1)));
+  filter: blur(var(--page-blur));
+  transition: none;
+}
+
+/* Filtros: la línea viaja hasta la serie elegida */
+.t-tabs { position: relative; }
+.t-tabs-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: currentColor;
+  transition:
+    transform var(--tabs-dur) var(--tabs-ease),
+    width     var(--tabs-dur) var(--tabs-ease);
+  will-change: transform, width;
+  pointer-events: none;
+}
+
+/* Títulos de portada y Coming soon. Con @starting-style no dependen de JS: si algo falla, el texto se ve igual. */
+.t-stagger-line {
+  display: block;
+  transition:
+    opacity   var(--stagger-dur) var(--stagger-ease),
+    transform var(--stagger-dur) var(--stagger-ease),
+    filter    var(--stagger-dur) var(--stagger-ease);
+}
+.t-stagger-line--2 { transition-delay: var(--stagger-stagger); }
+@starting-style {
+  .t-stagger-line { opacity: 0; transform: translateY(var(--stagger-distance)); filter: blur(var(--stagger-blur)); }
+}
+
+.t-press {
+  transition:
+    scale var(--press-release) var(--press-ease),
+    background-color var(--press-hover-out) ease,
+    color var(--press-hover-out) ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .t-press:hover {
+    background: var(--negro); border-color: var(--negro); color: #fff;
+    transition-duration: var(--press-release), var(--press-hover-in), var(--press-hover-in);
+  }
+}
+.t-press:active {
+  scale: var(--press-scale);
+  transition-duration: var(--press-dur), var(--press-hover-in), var(--press-hover-in);
+}
+
+.t-text-swap {
+  display: inline-block;
+  transition:
+    transform var(--text-swap-dur) var(--text-swap-ease),
+    filter    var(--text-swap-dur) var(--text-swap-ease),
+    opacity   var(--text-swap-dur) var(--text-swap-ease);
+}
+.t-text-swap.is-exit { transform: translateY(calc(var(--text-swap-translate-y) * -1)); filter: blur(var(--text-swap-blur)); opacity: 0; }
+.t-text-swap.is-enter-start { transform: translateY(var(--text-swap-translate-y)); filter: blur(var(--text-swap-blur)); opacity: 0; transition: none; }
+
+.t-input { transition: border-color 150ms ease-out; }
+.t-input.is-error { border-color: var(--rojo); transition: border-color var(--revert-dur) ease-out; }
+.t-error-msg { opacity: 0; visibility: hidden; transition: opacity var(--revert-dur) ease-out, visibility 0s linear var(--revert-dur); }
+.t-input-wrap.is-error .t-error-msg { opacity: 1; visibility: visible; transition: opacity var(--revert-dur) ease-out, visibility 0s linear 0s; }
+.t-input.is-shaking { animation: t-input-shake calc(var(--shake-dur-a) * 2 + var(--shake-dur-b) * 2) linear; }
+@keyframes t-input-shake {
+  0%      { transform: translateX(0);                                animation-timing-function: var(--shake-ease); }
+  28.57%  { transform: translateX(var(--shake-distance));            animation-timing-function: var(--shake-ease); }
+  57.14%  { transform: translateX(calc(var(--shake-distance) * -1)); animation-timing-function: var(--shake-ease); }
+  78.57%  { transform: translateX(var(--shake-overshoot));           animation-timing-function: var(--shake-ease); }
+  100%    { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-modal, .t-page, .t-tabs-pill, .t-stagger-line, .t-press, .t-text-swap, .t-input, .t-error-msg { transition: none !important; }
+  .t-press:active { scale: none; }
+  .t-input { animation: none !important; transform: none !important; }
+}

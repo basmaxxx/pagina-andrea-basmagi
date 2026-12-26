@@ -7,6 +7,36 @@ const foto = (f, grande) => `img/obras/${f[0]}${grande ? '-g' : ''}.webp`;
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pagina = document.body.dataset.pagina;
 
+/* ---------- Transiciones (tiempos en css/transiciones.css) ---------- */
+const ms = v => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0;
+document.addEventListener('touchstart', () => {}, { passive: true }); // iOS solo aplica :active si hay un listener táctil
+
+const entrar = el => { el.classList.remove('is-exit'); el.classList.add('is-enter-start'); void el.offsetHeight; el.classList.remove('is-enter-start'); };
+const cambiarTexto = (el, texto) => {
+  clearTimeout(el.espera);
+  if (quieto) { el.textContent = texto; return; }
+  el.classList.add('is-exit');
+  el.espera = setTimeout(() => { el.textContent = texto; entrar(el); }, ms('--text-swap-dur'));
+};
+const aparecer = el => { if (!quieto) el.animate([{ opacity: 0 }, { opacity: 1 }], ms('--grilla-dur')); };
+
+// Línea que viaja hasta el filtro elegido. Devuelve la función que la mueve.
+const lineaDeFiltros = filtros => {
+  const linea = document.createElement('span');
+  linea.className = 't-tabs-pill'; linea.setAttribute('aria-hidden', 'true'); filtros.prepend(linea);
+  const mover = animar => {
+    const b = $('[aria-pressed=true]', filtros); if (!b) return;
+    if (!animar) linea.style.transition = 'none';
+    linea.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop + b.offsetHeight - 9}px)`;
+    linea.style.width = `${b.offsetWidth}px`;
+    if (!animar) { void linea.offsetWidth; linea.style.transition = ''; }
+    filtros.scrollTo({ left: b.offsetLeft - filtros.clientWidth / 2 + b.offsetWidth / 2, behavior: animar && !quieto ? 'smooth' : 'auto' });
+  };
+  addEventListener('resize', () => mover(false));
+  document.fonts?.ready.then(() => mover(false));
+  return mover;
+};
+
 /* ---------- Muestra (portada y página propia) ---------- */
 for (const el of $$('[data-muestra]')) {
   const v = C.muestra[el.dataset.muestra];
@@ -50,13 +80,17 @@ if (pagina === 'obras') {
 
   const estado = o => o.estado === 'vendida' ? '<span class="punto"></span>Vendida' : o.estado === 'reservada' ? 'Reservada' : esc(o.precio || 'Consultar precio');
 
-  const pintar = () => {
+  const linea = lineaDeFiltros(filtros);
+
+  const pintar = animar => {
     lista = serie === 'todas' ? mezcla : C.obras.filter(o => o.serie === serie);
     const s = C.series[serie] || { fondo: '#ffffff', tinta: '#111111' };
     document.body.style.setProperty('--fondo', s.fondo);
     document.body.style.setProperty('--tinta', s.tinta);
     for (const b of $$('button', filtros)) b.setAttribute('aria-pressed', b.dataset.s === serie);
-    $('#cuenta').textContent = `${lista.length} obras`;
+    linea(animar);
+    const cuenta = `${lista.length} obras`;
+    if (!animar) $('#cuenta').textContent = cuenta; else if ($('#cuenta').textContent !== cuenta) cambiarTexto($('#cuenta'), cuenta);
     $('#remezclar').hidden = serie !== 'todas';
     grilla.innerHTML = lista.map((o, i) => {
       const f = o.fotos[0], [, w, h] = f, r = w / h, chica = Math.min(w, Math.round(Math.sqrt(420000 * r)));
@@ -67,7 +101,7 @@ if (pagina === 'obras') {
         <span class="titulo">${esc(o.titulo)}</span><small>${[...datos, esc(o.ref.toUpperCase())].join('<br>')}</small></a>`;
     }).join('');
   };
-  const cambiar = () => { pintar(); if (!quieto) grilla.animate([{ opacity: 0 }, { opacity: 1 }], 450); };
+  const cambiar = () => { pintar(true); aparecer(grilla); };
 
   filtros.onclick = e => {
     const b = e.target.closest('button'); if (!b || b.dataset.s === serie) return;
@@ -78,12 +112,44 @@ if (pagina === 'obras') {
   };
   $('#remezclar').onclick = () => { mezcla = mezclar(); cambiar(); };
 
+  const imagen = $('#f-foto'), cuerpo = $('#f-texto');
+  let turno = 0; // si se pasa rápido de obra, solo termina el último cambio
+  // La foto entra recién cuando está lista, así nunca se ve la anterior deformada.
+  const ver = (o, f) => {
+    const t = turno;
+    imagen.classList.add('is-enter-start');
+    imagen.src = foto(f, true); imagen.width = f[1]; imagen.height = f[2]; imagen.alt = o.alt;
+    imagen.decode().catch(() => {}).then(() => { if (t === turno) entrar(imagen); });
+  };
+  const salir = (partes, sentido, seguir) => {
+    const t = ++turno;
+    ficha.style.setProperty('--sentido', sentido);
+    if (quieto) return seguir();
+    for (const el of partes) el.classList.add('is-exit');
+    setTimeout(() => { if (t === turno) seguir(); }, ms('--page-exit-dur'));
+  };
+  const pasar = d => {
+    actual = (actual + d + lista.length) % lista.length;
+    salir([imagen, cuerpo], d, () => { mostrar(actual); entrar(cuerpo); });
+    new Image().src = foto(lista[(actual + d + lista.length) % lista.length].fotos[0], true);
+  };
+  const abrir = animar => {
+    document.documentElement.style.setProperty('--barra', `${innerWidth - document.documentElement.clientWidth}px`);
+    ficha.showModal();
+    if (animar) void ficha.offsetHeight;
+    ficha.classList.add('is-open');
+  };
+  const cerrar = () => {
+    if (ficha.classList.contains('is-closing')) return;
+    ficha.classList.replace('is-open', 'is-closing');
+    setTimeout(() => ficha.close(), quieto ? 0 : ms('--modal-close-dur'));
+  };
+
   const mostrar = i => {
-    actual = (i + lista.length) % lista.length;
+    actual = i;
     const o = lista[actual], s = C.series[o.serie];
     ficha.style.background = s.fondo; ficha.style.color = s.tinta;
-    const ver = f => { const m = $('#f-foto'); m.src = foto(f, true); m.width = f[1]; m.height = f[2]; m.alt = o.alt; };
-    ver(o.fotos[0]);
+    ver(o, o.fotos[0]);
     $('#f-titulo').textContent = o.titulo;
     $('#f-datos').innerHTML = [s.nombre, o.tecnica, o.medidas, o.anio].filter(Boolean).map(esc).join('<br>') + `<br>Ref. ${esc(o.ref.toUpperCase())}`;
     $('#f-precio').innerHTML = estado(o);
@@ -92,22 +158,23 @@ if (pagina === 'obras') {
     $('#f-falta').innerHTML = falta([!o.tecnica && 'técnica', !o.medidas && 'medidas', !o.anio && 'año'].filter(Boolean).join(', '));
     const v = $('#f-vistas');
     v.innerHTML = o.fotos.length > 1 ? o.fotos.map((f, k) => `<button aria-label="Vista ${k + 1}"><img src="${foto(f)}" alt=""></button>`).join('') : '';
-    $$('button', v).forEach((b, k) => b.onclick = () => ver(o.fotos[k]));
+    $$('button', v).forEach((b, k) => b.onclick = () => cuerpo.classList.contains('is-exit') || salir([imagen], 1, () => ver(o, o.fotos[k])));
     history.replaceState(null, '', `${location.pathname}${location.search}#${o.ref}`);
   };
   grilla.onclick = e => {
     const a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault(); volver = a; mostrar(+a.dataset.i); ficha.showModal();
+    e.preventDefault(); volver = a; mostrar(+a.dataset.i); abrir(true);
   };
-  $('#f-ant').onclick = () => mostrar(actual - 1);
-  $('#f-sig').onclick = () => mostrar(actual + 1);
-  $('#f-cerrar').onclick = () => ficha.close();
-  ficha.onclose = () => { history.replaceState(null, '', location.pathname + location.search); volver?.focus(); };
-  ficha.onkeydown = e => { if (e.key === 'ArrowLeft') mostrar(actual - 1); if (e.key === 'ArrowRight') mostrar(actual + 1); };
+  $('#f-ant').onclick = () => pasar(-1);
+  $('#f-sig').onclick = () => pasar(1);
+  $('#f-cerrar').onclick = cerrar;
+  ficha.oncancel = e => { e.preventDefault(); cerrar(); };
+  ficha.onclose = () => { turno++; ficha.classList.remove('is-open', 'is-closing'); for (const el of [imagen, cuerpo]) el.classList.remove('is-exit'); history.replaceState(null, '', location.pathname + location.search); volver?.focus(); };
+  ficha.onkeydown = e => { if (e.key === 'ArrowLeft') pasar(-1); if (e.key === 'ArrowRight') pasar(1); };
 
   pintar();
   const directo = lista.findIndex(o => o.ref === location.hash.slice(1));
-  if (directo >= 0) { mostrar(directo); ficha.showModal(); }
+  if (directo >= 0) { mostrar(directo); abrir(false); }
 }
 
 /* ---------- Trabajos ---------- */
@@ -116,16 +183,18 @@ if (pagina === 'trabajos') {
   const tipos = [...new Set(visibles.map(t => t.tipo))], filtros = $('#filtros');
   let tipo = tipos.includes(params.get('tipo')) ? params.get('tipo') : '';
   filtros.innerHTML = ['', ...tipos].map(t => `<button data-t="${esc(t)}">${esc(t || 'Todos')}</button>`).join('');
-  const pintar = () => {
+  const linea = lineaDeFiltros(filtros);
+  const pintar = animar => {
     for (const b of $$('button', filtros)) b.setAttribute('aria-pressed', b.dataset.t === tipo);
+    linea(animar);
     $('#lista').innerHTML = visibles.filter(t => !tipo || t.tipo === tipo).map(t => `<article class="${t.foto ? t.foto[2] > t.foto[1] ? 'alta' : '' : 'sola'}">
       ${t.foto ? `<img src="${esc(t.foto[0])}" width="${t.foto[1]}" height="${t.foto[2]}" alt="${esc(t.alt)}" loading="lazy">` : ''}
       <div><h2>${esc(t.titulo)}</h2><p class="dato">${[t.tipo !== t.titulo && t.tipo, t.lugar, t.anio].filter(Boolean).map(esc).join(', ')}</p>
       ${t.texto ? `<p>${esc(t.texto)}</p>` : ''}${t.enlace ? `<p><a href="${esc(t.enlace[1])}">${esc(t.enlace[0])}</a></p>` : ''}${falta(t.falta)}</div></article>`).join('');
   };
   filtros.onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    tipo = b.dataset.t; history.replaceState(null, '', tipo ? `?tipo=${encodeURIComponent(tipo)}` : 'trabajos.html'); pintar();
+    const b = e.target.closest('button'); if (!b || b.dataset.t === tipo) return;
+    tipo = b.dataset.t; history.replaceState(null, '', tipo ? `?tipo=${encodeURIComponent(tipo)}` : 'trabajos.html'); pintar(true); aparecer($('#lista'));
   };
   pintar();
 }
@@ -142,15 +211,24 @@ if (pagina === 'contacto') {
   } else if (params.has('muestra')) msj.value = 'Hola Andrea, quiero que me avises cuando abra la muestra de febrero.';
   else if (params.has('taller')) msj.value = 'Hola Andrea, quiero saber más sobre tus talleres.';
   const texto = () => msj.value.trim() + (nombre.value.trim() ? `\n\n${nombre.value.trim()}` : '');
-  const { whatsapp, email, instagram } = C.contacto, wa = whatsapp.replace(/\D/g, ''), aviso = $('#aviso');
+  const { whatsapp, email, instagram } = C.contacto, wa = whatsapp.replace(/\D/g, ''), aviso = $('#aviso'), consulta = $('#consulta');
   $('#por-wa').hidden = !wa; $('#por-mail').hidden = !email;
-  const listo = () => { if (msj.value.trim()) return true; aviso.textContent = 'Escribí un mensaje antes de enviarlo.'; msj.focus(); return false; };
+  const avisar = t => { aviso.textContent = t; consulta.classList.add('is-error'); };
+  const listo = () => {
+    if (msj.value.trim()) return true;
+    avisar('Escribí un mensaje antes de enviarlo.');
+    msj.classList.remove('is-shaking'); void msj.offsetWidth; msj.classList.add('is-error', 'is-shaking');
+    msj.focus(); return false;
+  };
+  msj.onanimationend = () => msj.classList.remove('is-shaking');
+  msj.oninput = () => { consulta.classList.remove('is-error'); msj.classList.remove('is-error'); };
+  let volverCopiar;
   $('#por-wa').onclick = () => { if (listo()) open(`https://wa.me/${wa}?text=${encodeURIComponent(texto())}`, '_blank', 'noopener'); };
   $('#por-mail').onclick = () => { if (listo()) location.href = `mailto:${email}?subject=${encodeURIComponent(o ? `Consulta por obra ${o.ref.toUpperCase()}` : 'Consulta desde la web')}&body=${encodeURIComponent(texto())}`; };
   $('#copiar').onclick = async () => {
     if (!listo()) return;
-    try { await navigator.clipboard.writeText(texto()); aviso.textContent = 'Mensaje copiado.'; }
-    catch { msj.select(); aviso.textContent = 'No se pudo copiar solo. El mensaje quedó seleccionado para copiarlo a mano.'; }
+    try { await navigator.clipboard.writeText(texto()); consulta.classList.remove('is-error'); cambiarTexto($('#copiar-texto'), 'Mensaje copiado'); clearTimeout(volverCopiar); volverCopiar = setTimeout(() => cambiarTexto($('#copiar-texto'), 'Copiar mensaje'), 2500); }
+    catch { msj.select(); avisar('No se pudo copiar solo. El mensaje quedó seleccionado para copiarlo a mano.'); }
   };
   $('#falta-contacto').innerHTML = falta([!wa && 'WhatsApp', !email && 'email', !instagram && 'Instagram'].filter(Boolean).join(', '));
 }

@@ -12,7 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400..600;1,400..600&display=swap">
-<link rel="stylesheet" href="css/estilo.css?3">
+<link rel="stylesheet" href="css/estilo.css?4">
+<link rel="stylesheet" href="css/transiciones.css?1">
 </head>
 <body class="p-contacto" data-pagina="contacto">
 <a class="saltar" href="#contenido">Ir al contenido</a>
@@ -27,11 +28,11 @@
 <section>
 <h1>Contacto</h1>
 <div class="elegida" id="elegida"></div>
-<form onsubmit="return false">
+<form class="t-input-wrap" id="consulta" onsubmit="return false">
 <label for="nombre">Tu nombre<input id="nombre" name="nombre" autocomplete="name"></label>
-<label for="mensaje">Mensaje<textarea id="mensaje" name="mensaje" rows="5"></textarea></label>
-<div class="acciones"><button type="button" class="boton" id="por-wa">Enviar por WhatsApp</button><button type="button" class="boton" id="por-mail">Enviar por mail</button><button type="button" class="boton" id="copiar">Copiar mensaje</button></div>
-<p id="aviso" role="status"></p>
+<label for="mensaje">Mensaje<textarea class="t-input" id="mensaje" name="mensaje" rows="5"></textarea></label>
+<div class="acciones"><button type="button" class="boton t-press" id="por-wa">Enviar por WhatsApp</button><button type="button" class="boton t-press" id="por-mail">Enviar por mail</button><button type="button" class="boton t-press" id="copiar"><span class="t-text-swap" id="copiar-texto" aria-live="polite">Copiar mensaje</span></button></div>
+<p class="t-error-msg" id="aviso" role="status"></p>
 </form>
 <div id="falta-contacto"></div>
 </section>
@@ -43,6 +44,6 @@
 </main>
 <footer class="pie"><span>Andrea Basmagi</span><a href="obras.html">Obras</a><a href="trabajos.html">Andrea Basmagi’s Studio</a><a href="coming-soon.html">Coming soon</a><span id="redes"></span></footer>
 <script src="js/contenido.js"></script>
-<script src="js/sitio.js"></script>
+<script src="js/sitio.js?2"></script>
 </body>
 </html>

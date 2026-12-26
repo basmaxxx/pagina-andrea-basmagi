@@ -12,7 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400..600;1,400..600&display=swap">
-<link rel="stylesheet" href="css/estilo.css?3">
+<link rel="stylesheet" href="css/estilo.css?4">
+<link rel="stylesheet" href="css/transiciones.css?1">
 </head>
 <body class="p-muestra" data-pagina="muestra">
 <a class="saltar" href="#contenido">Ir al contenido</a>
@@ -24,18 +25,18 @@
   <a class="pestana" href="coming-soon.html" aria-current="page">Coming soon</a>
 </header>
 <main id="contenido" class="muestra">
-<h1>Coming<br>soon</h1>
+<h1><span class="t-stagger-line">Coming</span> <span class="t-stagger-line t-stagger-line--2">soon</span></h1>
 <img src="img/rosa.webp" width="1500" height="911" alt="Pieza de cerámica quebrada con una rosa roja encima">
 <div>
 <h2 data-muestra="titulo"></h2>
 <h2 data-muestra="fecha"></h2>
 <p data-muestra="lugar"></p><p data-muestra="texto"></p>
 <span data-falta-muestra></span>
-<a class="boton" href="contacto.html?muestra">Quiero que me avisen</a>
+<a class="boton t-press" href="contacto.html?muestra">Quiero que me avisen</a>
 </div>
 </main>
 <footer class="pie"><span>Andrea Basmagi</span><a href="obras.html">Obras</a><a href="trabajos.html">Andrea Basmagi’s Studio</a><a href="coming-soon.html">Coming soon</a><span id="redes"></span></footer>
 <script src="js/contenido.js"></script>
-<script src="js/sitio.js"></script>
+<script src="js/sitio.js?2"></script>
 </body>
 </html>
